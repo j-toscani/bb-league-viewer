@@ -216,6 +216,14 @@ export interface Matchup {
 export interface League {
   id: number;
   name: string;
+  /**
+   * Teams that qualify directly. Leave empty for automatic (top half).
+   */
+  playoffSpots?: number | null;
+  /**
+   * Teams that play for the wildcard. 0 = no wildcard. Leave empty for automatic (up to 2).
+   */
+  wildcardSpots?: number | null;
   matchdays?:
     | {
         name: string;
@@ -441,6 +449,8 @@ export interface MatchupsSelect<T extends boolean = true> {
  */
 export interface LeaguesSelect<T extends boolean = true> {
   name?: T;
+  playoffSpots?: T;
+  wildcardSpots?: T;
   matchdays?:
     | T
     | {

@@ -24,7 +24,15 @@ export type StandingsGroup = {
   teams: TeamStanding[]
 }
 
-export function computeStandings(matchdays: ResolvedMatchday[]): StandingsGroup[] {
+export type QualificationConfig = {
+  playoffSpots?: number | null
+  wildcardSpots?: number | null
+}
+
+export function computeStandings(
+  matchdays: ResolvedMatchday[],
+  qualification: QualificationConfig = {},
+): StandingsGroup[] {
   const statsMap = new Map<
     number,
     {
@@ -111,7 +119,7 @@ export function computeStandings(matchdays: ResolvedMatchday[]): StandingsGroup[
     return b.pointsFor - a.pointsFor
   })
 
-  return groupStandings(standings)
+  return groupStandings(standings, qualification)
 }
 
 function computeStreak(results: GameResult[]): string {
@@ -125,12 +133,20 @@ function computeStreak(results: GameResult[]): string {
   return `${last}${count}`
 }
 
-function groupStandings(standings: TeamStanding[]): StandingsGroup[] {
+function groupStandings(
+  standings: TeamStanding[],
+  { playoffSpots, wildcardSpots }: QualificationConfig,
+): StandingsGroup[] {
   const total = standings.length
   if (total === 0) return []
 
-  const playoffCount = Math.max(1, Math.ceil(total / 2))
-  const wildcardCount = Math.max(0, Math.min(2, total - playoffCount - 1))
+  // Empty CMS fields fall back to the automatic split: top half qualifies,
+  // up to two teams play for the wildcard, at least one team is out.
+  const playoffCount = Math.min(total, playoffSpots ?? Math.max(1, Math.ceil(total / 2)))
+  const wildcardCount = Math.min(
+    total - playoffCount,
+    wildcardSpots ?? Math.max(0, Math.min(2, total - playoffCount - 1)),
+  )
   const outCount = total - playoffCount - wildcardCount
 
   const groups: StandingsGroup[] = []

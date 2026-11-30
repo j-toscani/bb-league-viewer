@@ -16,6 +16,33 @@ export const Leagues: CollectionConfig = {
       label: 'League Name',
     },
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'playoffSpots',
+          type: 'number',
+          label: 'Playoff Spots',
+          min: 0,
+          admin: {
+            step: 1,
+            description:
+              'Teams that qualify directly. Leave empty for automatic (top half).',
+          },
+        },
+        {
+          name: 'wildcardSpots',
+          type: 'number',
+          label: 'Wildcard Spots',
+          min: 0,
+          admin: {
+            step: 1,
+            description:
+              'Teams that play for the wildcard. 0 = no wildcard. Leave empty for automatic (up to 2).',
+          },
+        },
+      ],
+    },
+    {
       name: 'matchdays',
       type: 'array',
       label: 'Matchdays',

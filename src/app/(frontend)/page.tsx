@@ -33,7 +33,7 @@ export default async function HomePage() {
           </p>
         </div>
       ) : (
-        <LeagueTable groups={computeStandings(matchdays)} />
+        <LeagueTable groups={computeStandings(matchdays, league)} />
       )}
     </div>
   )
